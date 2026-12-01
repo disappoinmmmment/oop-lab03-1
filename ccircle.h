@@ -14,7 +14,7 @@ public:
     void setSelected(bool selected) { m_selected = selected; }
 
 private:
-    static constexpr int Radius = 30;
+    static constexpr int Radius = 50;
     QPointF m_center;
     bool m_selected = false;
 };
