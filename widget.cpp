@@ -21,16 +21,6 @@ void Widget::paintEvent(QPaintEvent *)
         m_storage.getObject(i).draw(painter);
 }
 
-CCircle *Widget::topCircleAt(QPointF point)
-{
-    for (auto i = m_storage.getCount(); i > 0; --i) {
-        CCircle &circle = m_storage.getObject(i - 1);
-        if (circle.contains(point))
-            return &circle;
-    }
-    return nullptr;
-}
-
 void Widget::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() != Qt::LeftButton)
@@ -40,14 +30,21 @@ void Widget::mousePressEvent(QMouseEvent *event)
 #ifdef Q_OS_MACOS
     multi = multi || event->modifiers().testFlag(Qt::MetaModifier);
 #endif
-    CCircle *hit = topCircleAt(event->position());
+    const QPointF point = event->position();
     if (!multi)
         clearSelection();
 
-    if (hit)
-        hit->setSelected(!hit->isSelected());
-    else
-        m_storage.add(CCircle(event->position()));
+    bool hit = false;
+    for (MyStorage<CCircle>::Index i = 0; i < m_storage.getCount(); ++i) {
+        CCircle &circle = m_storage.getObject(i);
+        if (circle.contains(point)) {
+            circle.setSelected(!circle.isSelected());
+            hit = true;
+        }
+    }
+
+    if (!hit)
+        m_storage.add(CCircle(point));
 
     update();
 }

@@ -16,7 +16,6 @@ protected:
     void resizeEvent(QResizeEvent *event) override;
 
 private:
-    CCircle *topCircleAt(QPointF point);
     void clearSelection();
     void deleteSelected();
 
